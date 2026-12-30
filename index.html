@@ -128,7 +128,7 @@ input[type="month"]{background:#fffdf8;color:var(--text);padding:9px;border:1px 
     <div class="content">
       <section id="dashboardPage">
         <h1 class="page-title">Dashboard Monitoring Laporan</h1>
-        <p class="subtitle">Pantau laporan dan target otomatis sesuai kalender bulan yang dipilih. Hari Minggu tidak dihitung.</p>
+        <p class="subtitle">Pantau laporan dan target otomatis sesuai kalender bulan yang dipilih. Hari Sabtu dan Minggu tidak dihitung.</p>
         <div class="panel">
           <div class="panel-head">
             <h3>Periode Laporan</h3>
@@ -191,7 +191,7 @@ input[type="month"]{background:#fffdf8;color:var(--text);padding:9px;border:1px 
             <h3>Riwayat Catatan</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
               <input id="historySearch" type="search" placeholder="Cari tanggal, status, catatan, nama..." oninput="renderHistory()" aria-label="Cari riwayat laporan" style="min-width:min(260px,70vw);padding:10px 12px;border:1px solid var(--border);border-radius:4px;font:12px Arial,sans-serif;background:#fffdf8">
-              <button class="btn danger" onclick="clearCurrentRecords()">Hapus Semua Riwayat</button>
+              <button class="btn danger" onclick="clearCurrentRecords(this)">Hapus Semua Riwayat</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -290,7 +290,7 @@ function calendarTargets(month){
   let workingDays=0;const weeks=new Set();
   for(let day=1;day<=daysInMonth;day++){
     const date=new Date(year,monthNumber-1,day);
-    if(date.getDay()===0)continue;
+    const dayOfWeek=date.getDay(); if(dayOfWeek===0||dayOfWeek===6)continue;
     workingDays++;
     const monday=new Date(year,monthNumber-1,day);
     monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
@@ -387,7 +387,7 @@ async function saveTargetSettings(){
   }
 }
 function reportMonthRecords(name,month){return records.filter(r=>r.name===name&&String(r.date||"").slice(0,7)===month)}
-function completedRecords(name,month){return reportMonthRecords(name,month).filter(r=>String(r.status||"").toLowerCase()==="sudah dilakukan")}
+function completedRecords(name,month){const kartuStatuses=["barang masuk","barang keluar","permintaan barang"];return reportMonthRecords(name,month).filter(r=>{const s=String(r.status||"").toLowerCase();return name==="Kartu Stok Barang"?kartuStatuses.includes(s):s==="sudah dilakukan";})}
 
 function dashboardCard(r,month){
   const info=reportTarget(r,month);
@@ -724,9 +724,9 @@ async function deleteRecord(id){
   await loadRecordsFromSupabase();renderHistory();renderDashboard();
   alert("Catatan berhasil dihapus.");
 }
-async function clearCurrentRecords(){
+let clearArmed=false,clearTimer=null; async function clearCurrentRecords(){
   if(!currentReport)return;
-  if(!confirm("Hapus SEMUA catatan untuk laporan "+currentReport.name+" dari database bersama?"))return;
+  const clearBtn=arguments[0]; if(!clearArmed){clearArmed=true; if(clearBtn)clearBtn.textContent="Klik sekali lagi untuk menghapus SEMUA riwayat"; clearTimeout(clearTimer); clearTimer=setTimeout(()=>{clearArmed=false; if(clearBtn)clearBtn.textContent="Hapus Semua Riwayat";},5000); return;} clearArmed=false;
   const {error}=await supabaseClient.from("monitoring_produksi_records").delete().eq("nama_laporan",currentReport.name);
   if(error){alert("Gagal menghapus data: "+error.message);return}
   resetForm();await loadRecordsFromSupabase();renderHistory();renderDashboard();
