@@ -237,7 +237,7 @@ const reports = {
   leader: {
     "Harian": [
       {name:"Monitoring Suhu",desc:"Pencatatan tanggal, shift, status, dan nama Leader (Nova atau Hasan).",fields:["Tanggal","Shift","Status","Nama Leader"]},
-      {name:"Kartu Stok Barang",desc:"Barang Masuk, Barang Keluar, dan Permintaan Barang.",fields:["Tanggal","Jenis Transaksi","Nama Barang","Jumlah","Catatan"]},
+      {name:"Kartu Stok Barang",desc:"Barang Masuk, Barang Keluar, dan Permintaan Barang.",fields:["Tanggal","Jenis Transaksi","Nama Barang","Jumlah","Keterangan Mesin","Paraf","Shift","Catatan"]},
 
       {name:"Work Order Maintenance",desc:"Laporan harian dengan tanggal, shift, status, dan nama Leader yang mengerjakan.",fields:["Tanggal","Shift","Status","Nama Leader"]}
     ],
@@ -657,7 +657,7 @@ function renderHistory(){
     const worker=r.formData?.["Paraf"]||r.formData?.["Nama Leader"]||r.formData?.["Nama QC"]||r.formData?.["Nama Pemeriksa"]||"—";
     const shift=r.formData?.["Shift"]||"—";
     return `<tr>
-      <td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(worker)}</td><td>${escapeHtml(shift)}</td><td>${escapeHtml(r.status)}</td><td>${r.formData?.["Mesin"]?`<div style="white-space:normal;min-width:180px"><b>Mesin:</b> ${escapeHtml(r.formData["Mesin"])}</div>`:""}${r.note?`<div style="white-space:normal">${escapeHtml(r.note)}</div>`:""}</td>
+      <td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(worker)}</td><td>${escapeHtml(shift)}</td><td>${escapeHtml(r.status)}</td><td>${r.formData?.["Mesin"]?`<div style="white-space:normal;min-width:180px"><b>Mesin:</b> ${escapeHtml(r.formData["Mesin"])}</div>`:""}${r.name==="Kartu Stok Barang"?`<div style="white-space:normal"><b>Jumlah:</b> ${escapeHtml(r.formData?.["Jumlah"]||"—")}</div><div style="white-space:normal"><b>Keterangan Mesin:</b> ${escapeHtml(r.formData?.["Keterangan Mesin"]||"—")}</div>`:""}${r.note?`<div style="white-space:normal">${escapeHtml(r.note)}</div>`:""}</td>
       <td>${qcUI}</td>
       <td><button class="btn secondary" onclick="editRecord(${Number(r.id)})">Edit</button> <button class="btn danger" onclick="deleteRecord(${Number(r.id)})">Hapus</button></td>
     </tr>`;
