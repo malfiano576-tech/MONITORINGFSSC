@@ -107,7 +107,7 @@ input[type="month"]{background:#fffdf8;color:var(--text);padding:9px;border:1px 
     <div class="nav-list">
       <button class="nav active" data-page="dashboard">▦ &nbsp; Dashboard</button>
       <button class="nav" data-page="leader">▤ &nbsp; Leader</button>
-      <button class="nav" data-page="qc">✓ &nbsp; QC</button>
+      
       <button class="nav" data-page="settings">⚙ &nbsp; Setting Target</button>
     </div>
     <div class="sidebar-foot">SISTEM MONITORING PRODUKSI<br>Data tersimpan online<br><br>Akses tanpa login</div>
@@ -136,17 +136,13 @@ input[type="month"]{background:#fffdf8;color:var(--text);padding:9px;border:1px 
           </div>
         </div>
         <div class="cards">
-          <div class="card"><small>Total Jenis Laporan</small><strong id="dashTotalTypes">8</strong><span>Semua menu Leader dan QC</span></div>
+          <div class="card"><small>Total Jenis Laporan</small><strong id="dashTotalTypes">8</strong><span>Semua menu Leader</span></div>
           <div class="card"><small>Laporan Sudah Dikerjakan</small><strong id="dashDone">0</strong><span>Catatan selesai pada bulan terpilih</span></div>
           <div class="card"><small>Rata-rata Pencapaian</small><strong id="dashPercent">0%</strong><span>Persentase terhadap target</span></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h3>Monitoring Leader / Maintenance</h3><span class="status">Target sesuai frekuensi</span></div>
           <div id="dashboardLeader" class="report-grid"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Monitoring Quality Control (QC)</h3><span class="status">Target bulanan</span></div>
-          <div id="dashboardQC" class="report-grid"></div>
         </div>
         <div class="notice">Pencapaian dihitung dari catatan berstatus <b>Sudah Dilakukan</b>. Data diambil dari Supabase dan dibagikan kepada semua pengunjung website.</div>
       </section>
@@ -156,18 +152,13 @@ input[type="month"]{background:#fffdf8;color:var(--text);padding:9px;border:1px 
         <p class="subtitle">Divisi Lunch Box / Maintenance · Penanggung jawab: Nova, Hasan, dan Alfian.</p>
         <div class="periods">
           <button class="period active" data-period="Harian">Harian</button>
-          <button class="period" data-period="Mingguan">Mingguan</button>
-          <button class="period" data-period="3 Bulan">3 Bulan</button>
+          
+          
         </div>
         <div class="notice">Pilih laporan untuk mengisi catatan. Data tersimpan ke database online.</div>
         <div id="leaderReports" class="report-grid"></div>
       </section>
 
-      <section id="qcPage" class="hidden">
-        <h1 class="page-title">Laporan Quality Control</h1>
-        <p class="subtitle">Penanggung jawab: Cusi dan Maya.</p>
-        <div id="qcReports" class="report-grid"></div>
-      </section>
 
       <section id="settingsPage" class="hidden">
         <h1 class="page-title">Setting Target Laporan</h1>
@@ -247,20 +238,20 @@ const reports = {
     "Harian": [
       {name:"Monitoring Suhu",desc:"Pencatatan tanggal, shift, status, dan nama Leader (Nova atau Hasan).",fields:["Tanggal","Shift","Status","Nama Leader"]},
       {name:"Kartu Stok Barang",desc:"Barang Masuk, Barang Keluar, dan Permintaan Barang.",fields:["Tanggal","Jenis Transaksi","Nama Barang","Jumlah","Catatan"]},
-      {name:"Hygiene Clearance Record",desc:"Pencatatan pemeriksaan hygiene.",fields:["Tanggal","Shift","Status","Catatan"]},
+
       {name:"Work Order Maintenance",desc:"Laporan harian dengan tanggal, shift, status, dan nama Leader yang mengerjakan.",fields:["Tanggal","Shift","Status","Nama Leader"]}
     ],
     "Mingguan": [
-      {name:"Kebersihan dan Pemeriksaan Mesin",desc:"Laporan mingguan dengan tanggal, shift, status, dan nama Leader.",fields:["Tanggal","Shift","Status","Nama Leader"]},
+      
       {name:"Maintenance Checklist",desc:"Laporan mingguan dengan tanggal, shift, status, dan nama Leader.",fields:["Tanggal","Shift","Status","Nama Leader"]}
     ],
     "3 Bulan": [
-      {name:"Maintenance Mesin",desc:"Laporan 3 bulanan dengan tanggal, shift, status, dan nama Leader.",fields:["Tanggal","Shift","Status","Nama Leader"]}
+      
     ]
   },
   qc: [
-    {name:"Change Over",desc:"Catatan pelaksanaan Change Over.",fields:["Tanggal","Shift","Nama QC","Status","Catatan"]},
-    {name:"Checklist Kebersihan",desc:"Pencatatan pemeriksaan kebersihan QC.",fields:["Tanggal","Shift","Nama QC","Status","Catatan"]}
+    
+    
   ]
 };
 
@@ -421,7 +412,7 @@ function renderDashboard(){
   const month=document.getElementById("dashboardMonth").value||monthKey;
   const list=allReports(),leader=list.filter(r=>r.group==="Leader"),qc=list.filter(r=>r.group==="QC");
   document.getElementById("dashboardLeader").innerHTML=leader.map(r=>dashboardCard(r,month)).join("");
-  document.getElementById("dashboardQC").innerHTML=qc.map(r=>dashboardCard(r,month)).join("");
+  
   let sumPct=0,count=0,doneTotal=0;
   list.forEach(r=>{
     const info=reportTarget(r,month),done=completedRecords(r.name,month).length;
@@ -467,7 +458,7 @@ async function loadRecordsFromSupabase(){
 
 function showPage(page){
   currentPage=page;
-  ["dashboard","leader","qc","settings","form"].forEach(p=>document.getElementById(p+"Page").classList.toggle("hidden",p!==page));
+  ["dashboard","leader","settings","form"].forEach(p=>document.getElementById(p+"Page").classList.toggle("hidden",p!==page));
   document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
   document.getElementById("topTitle").textContent={dashboard:"Dashboard",leader:"Leader",qc:"QC",settings:"Setting Target",form:"Form Laporan"}[page];
   if(page==="dashboard")renderDashboard();
@@ -496,7 +487,7 @@ function renderLeader(){
   document.getElementById("leaderReports").innerHTML=reports.leader[currentPeriod].map(r=>reportCard({...r,period:currentPeriod},"Leader")).join("");
 }
 function renderQC(){
-  document.getElementById("qcReports").innerHTML=reports.qc.map(r=>reportCard({...r,period:"Harian"},"QC")).join("");
+  
 }
 function findReport(group,name){
   return group==="QC"?reports.qc.find(r=>r.name===name):Object.values(reports.leader).flat().find(r=>r.name===name);
