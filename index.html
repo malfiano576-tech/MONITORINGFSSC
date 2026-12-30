@@ -393,7 +393,7 @@ function dashboardCard(r,month){
   const info=reportTarget(r,month);
   const done1=completedRecords(r.name,month).filter(x=>x.formData?.["Shift"]==="Shift 1").length;
   const done2=completedRecords(r.name,month).filter(x=>x.formData?.["Shift"]==="Shift 2").length;
-  const done=done1+done2,target=info.target;
+  const done=completedRecords(r.name,month).length,target=info.target;
   const pct=target>0?Math.min(100,Math.round(done/target*100)):0;
   const remaining=target>0?Math.max(0,target-done):0;
   const complete=target>0&&done>=target;
